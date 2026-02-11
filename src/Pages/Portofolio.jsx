@@ -1,7 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
-// import { supabase } from "../supabase";
 import PropTypes from "prop-types";
-import SwipeableViews from "react-swipeable-views";
 import { useTheme } from "@mui/material/styles";
 import AppBar from "@mui/material/AppBar";
 import Tabs from "@mui/material/Tabs";
@@ -28,9 +26,6 @@ import nptel from "../assets/certificates/nptel.png";
 import python from "../assets/certificates/python.png";
 import sixSigma from "../assets/certificates/six_sigma.png";
 
-/* =======================
-   CERTIFICATE DATA
-======================= */
 const certificates = [
   { Img: azureAI, title: "Azure AI Fundamentals", issuer: "Microsoft" },
   { Img: generativeAI, title: "Generative AI", issuer: "Microsoft" },
@@ -42,11 +37,9 @@ const certificates = [
   { Img: sixSigma, title: "Six Sigma Fundamentals", issuer: "Six Sigma Council" },
 ];
 
-
 /* =======================
-   projects
+   LOCAL PROJECTS
 ======================= */
-
 const localProjects = [
   {
     id: 1,
@@ -74,7 +67,6 @@ const localProjects = [
   },
 ];
 
-
 /* =======================
    TECH STACK
 ======================= */
@@ -93,12 +85,20 @@ const techStacks = [
 /* =======================
    TAB PANEL
 ======================= */
-function TabPanel({ children, value, index }) {
+function TabPanel(props) {
+  const { children, value, index, ...other } = props;
+
   return (
-    <div hidden={value !== index}>
+    <div
+      role="tabpanel"
+      hidden={value !== index}
+      id={`portfolio-tabpanel-${index}`}
+      aria-labelledby={`portfolio-tab-${index}`}
+      {...other}
+    >
       {value === index && (
-        <Box sx={{ p: { xs: 1, sm: 3 } }}>
-          <Typography component="div">{children}</Typography>
+        <Box sx={{ p: { xs: 2, sm: 3 } }}>
+          {children}
         </Box>
       )}
     </div>
@@ -115,105 +115,92 @@ TabPanel.propTypes = {
    MAIN COMPONENT
 ======================= */
 export default function Portofolio() {
-  const theme = useTheme();
   const [value, setValue] = useState(0);
-  const [projects, setProjects] = useState([]);
   const [showAllProjects, setShowAllProjects] = useState(false);
   const [showAllCertificates, setShowAllCertificates] = useState(false);
 
-  const isMobile = window.innerWidth < 768;
-  const initialItems = isMobile ? 4 : 6;
+  const initialItems = 3;
 
   useEffect(() => {
-    AOS.init({ once: false });
+    AOS.init({ 
+        once: false,
+        duration: 1000,
+    });
   }, []);
 
-  /* =======================
-     FETCH PROJECTS
-  ======================= */
-  const fetchProjects = useCallback(async () => {
-    if (!supabase) return;
+  const handleChange = (event, newValue) => {
+    setValue(newValue);
+  };
 
-    const { data, error } = await supabase
-      .from("projects")
-      .select("*")
-      .order("id", { ascending: true });
-
-    if (!error) {
-      setProjects(data || []);
-      localStorage.setItem("projects", JSON.stringify(data || []));
-    }
-  }, []);
-
-  useEffect(() => {
-    const cached = localStorage.getItem("projects");
-    if (cached) setProjects(JSON.parse(cached));
-    fetchProjects();
-  }, [fetchProjects]);
+  const toggleProjects = () => setShowAllProjects(!showAllProjects);
+  const toggleCertificates = () => setShowAllCertificates(!showAllCertificates);
 
   const displayedProjects = showAllProjects
-    ? projects
-    : projects.slice(0, initialItems);
+    ? localProjects
+    : localProjects.slice(0, initialItems);
 
   const displayedCertificates = showAllCertificates
     ? certificates
     : certificates.slice(0, initialItems);
 
   return (
-    <div className="md:px-[10%] px-[5%] bg-[#030014]" id="Portofolio">
+    <section className="relative md:px-[10%] px-[5%] bg-[#030014] py-20" id="Portofolio">
       {/* HEADER */}
       <div className="text-center pb-10" data-aos="fade-up">
         <h2 className="text-3xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#6366f1] to-[#a855f7]">
           Portfolio Showcase
         </h2>
         <p className="text-slate-400 max-w-2xl mx-auto mt-2">
-          Projects, certifications, and technologies I’ve worked with during my learning journey.
+          Projects, certifications, and technologies I’ve worked with.
         </p>
       </div>
 
       {/* TABS */}
-      <AppBar position="static" elevation={0} sx={{ bgcolor: "transparent" }}>
-        <Tabs
-          value={value}
-          onChange={(e, v) => setValue(v)}
-          variant="fullWidth"
-          textColor="inherit"
-          TabIndicatorProps={{ style: { backgroundColor: "#8b5cf6" } }}
-          sx={{
-            "& .MuiTab-root": {
-              color: "#94a3b8",
-              fontWeight: 600,
-            },
-            "& .Mui-selected": {
-              color: "#ffffff",
-            },
-          }}
-        >
-          <Tab icon={<Code />} label="Projects" />
-          <Tab icon={<Award />} label="Certificates" />
-          <Tab icon={<Boxes />} label="Tech Stack" />
-        </Tabs>
-      </AppBar>
+      <Box sx={{ width: '100%' }}>
+        <AppBar position="static" elevation={0} sx={{ bgcolor: "transparent", borderBottom: "1px solid rgba(255,255,255,0.1)" }}>
+          <Tabs
+            value={value}
+            onChange={handleChange}
+            variant="fullWidth"
+            textColor="inherit"
+            TabIndicatorProps={{ style: { backgroundColor: "#8b5cf6", height: "3px" } }}
+            sx={{
+              "& .MuiTab-root": {
+                color: "#94a3b8",
+                fontWeight: 600,
+                textTransform: 'none',
+                fontSize: '1rem'
+              },
+              "& .Mui-selected": {
+                color: "#ffffff !important",
+              },
+            }}
+          >
+            <Tab icon={<Code size={20} />} iconPosition="start" label="Projects" />
+            <Tab icon={<Award size={20} />} iconPosition="start" label="Certificates" />
+            <Tab icon={<Boxes size={20} />} iconPosition="start" label="Tech Stack" />
+          </Tabs>
+        </AppBar>
 
-      <SwipeableViews index={value} onChangeIndex={setValue}>
         {/* PROJECTS */}
         <TabPanel value={value} index={0}>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {localProjects.map((project) => (
-            <CardProject
-              key={project.id}
-              Img={project.Img}
-              Title={project.Title}
-              Github={project.Github}
-            />
-          ))}
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {displayedProjects.map((project) => (
+              <div key={project.id} data-aos="fade-up">
+                <CardProject
+                  Img={project.Img}
+                  Title={project.Title}
+                  Github={project.Github}
+                />
+              </div>
+            ))}
           </div>
 
-          {projects.length > initialItems && (
-            <div className="mt-6">
+          {localProjects.length > initialItems && (
+            <div className="mt-8 text-center">
               <button
-                onClick={() => setShowAllProjects(!showAllProjects)}
-                className="px-3 py-1.5 text-sm text-slate-300 border border-white/10 rounded-md hover:text-white hover:border-white/20"
+                onClick={toggleProjects}
+                className="px-6 py-2 text-sm font-medium text-slate-300 border border-white/10 rounded-full hover:text-white hover:bg-white/5 transition-all duration-300"
               >
                 {showAllProjects ? "See Less" : "See More"}
               </button>
@@ -223,23 +210,27 @@ export default function Portofolio() {
 
         {/* CERTIFICATES */}
         <TabPanel value={value} index={1}>
-          <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-5">
+          <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-8">
             {displayedCertificates.map((c, i) => (
-              <div key={i} className="space-y-3">
+              <div key={i} className="flex flex-col items-center space-y-4" data-aos="zoom-in">
                 <Certificate ImgSertif={c.Img} />
                 <div className="text-center">
-                  <h3 className="text-sm font-semibold text-white">{c.title}</h3>
-                  <p className="text-xs text-gray-400">{c.issuer}</p>
+                  <h3 className="text-md font-semibold text-white">
+                    {c.title}
+                  </h3>
+                  <p className="text-sm text-gray-400">
+                    {c.issuer}
+                  </p>
                 </div>
               </div>
             ))}
           </div>
 
           {certificates.length > initialItems && (
-            <div className="mt-6">
+            <div className="mt-8 text-center">
               <button
-                onClick={() => setShowAllCertificates(!showAllCertificates)}
-                className="px-3 py-1.5 text-sm text-slate-300 border border-white/10 rounded-md hover:text-white hover:border-white/20"
+                onClick={toggleCertificates}
+                className="px-6 py-2 text-sm font-medium text-slate-300 border border-white/10 rounded-full hover:text-white hover:bg-white/5 transition-all duration-300"
               >
                 {showAllCertificates ? "See Less" : "See More"}
               </button>
@@ -249,17 +240,18 @@ export default function Portofolio() {
 
         {/* TECH STACK */}
         <TabPanel value={value} index={2}>
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-5">
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
             {techStacks.map((s, i) => (
-              <TechStackIcon
-                key={i}
-                TechStackIcon={s.icon}
-                Language={s.language}
-              />
+              <div key={i} data-aos="fade-up" data-aos-delay={i * 50}>
+                <TechStackIcon
+                  TechStackIcon={s.icon}
+                  Language={s.language}
+                />
+              </div>
             ))}
           </div>
         </TabPanel>
-      </SwipeableViews>
-    </div>
+      </Box>
+    </section>
   );
 }
